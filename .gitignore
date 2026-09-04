@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# store scratch — data/leads.json itself IS committed on purpose
+data/leads.json.tmp
+data/leads.json.bak
+
+# CSVs you export to work through by hand
+exports/*.csv
+
+# Gmail OAuth lives in ~/.job-leads, never here. Belt and braces:
+credentials.json
+token.json
+
+# Per-run output files. They duplicate what leads.json already holds, so they
+# are kept out of git by default; delete this line if you want them committed.
+runs/

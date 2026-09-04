@@ -1,0 +1,174 @@
+{
+  "_readme": [
+    "Every tunable rule lives here. Edit, run `jl config` to validate, then",
+    "`jl rescore` to re-apply to every stored lead. `pytest` proves you didn't",
+    "break anything. Patterns are Python regexes, always case-insensitive.",
+    "",
+    "Each list of patterns is joined with | into one regex, so a list entry is",
+    "one alternative. \\b means word boundary: '\\\\bapply\\\\b' matches 'apply'",
+    "but not 'applying'. Backslashes are doubled because this is JSON.",
+    "",
+    "NOT here on purpose: the scroll caps (searches per run, scrolls per",
+    "search, delays) live in src/jobleads/scroll_harvest.py and are asserted",
+    "by tests/test_scroll.py -- they are a safety guardrail, not a preference."
+  ],
+
+  "snippet_length": 2000,
+
+  "queries": [
+    "looking for software engineer",
+    "we are hiring software engineer",
+    "comment for referral software engineer",
+    "we're hiring software engineer",
+    "building our team software engineer",	
+    "hiring react developer",	
+   "hiring full stack developer",
+    "urgent hiring" , 
+    "hiring software engineer",
+    "hiring django developer",
+    "we are hiring software engineer startup",
+    "hiring developers",
+    "share your cv react developer gurgaon",
+    "send resume react developer india",
+    "join our team frontend engineer",
+    "engineering team hiring"
+  ],
+
+  "scoring": {
+    "company_email_bonus": 5,
+
+    "years": {
+      "reject_at_or_above": 5,
+      "bonus_at_or_below": 3,
+      "bonus_weight": 3
+    },
+
+    "signals": [
+      { "label": "React",           "weight": 3, "pattern": "\\breact(?:\\s?js|\\.js)?\\b" },
+      { "label": "Next.js",         "weight": 2, "pattern": "\\bnext(?:\\s?js|\\.js)\\b" },
+      { "label": "TypeScript",      "weight": 2, "pattern": "\\btype\\s?script\\b" },
+      { "label": "Django",          "weight": 3, "pattern": "\\bdjango\\b" },
+      { "label": "Python",          "weight": 2, "pattern": "\\bpython\\b" },
+      { "label": "PostgreSQL",      "weight": 1, "pattern": "\\bpostgres(?:ql)?\\b|\\bpsql\\b" },
+      { "label": "Node/Express",    "weight": 1, "pattern": "\\bnode(?:\\s?js|\\.js)?\\b|\\bexpress(?:\\s?js|\\.js)?\\b" },
+      { "label": "FastAPI",         "weight": 1, "pattern": "\\bfast\\s?api\\b" },
+      { "label": "full-stack",      "weight": 1, "pattern": "\\bfull[\\s-]?stack\\b" },
+
+      { "label": "fintech/lending", "weight": 2, "pattern": "\\bfin[\\s-]?tech\\b|\\blending\\b|\\bpayments?\\b|\\bnbfc\\b|\\bneo[\\s-]?bank\\b|\\bcredit\\b|\\bloans?\\b" },
+      { "label": "NCR/remote",      "weight": 2, "pattern": "\\bgurugram\\b|\\bgurgaon\\b|\\bdelhi\\b|\\bncr\\b|\\bnoida\\b|\\bremote\\b|\\bwork\\s+from\\s+home\\b|\\bwfh\\b" },
+      { "label": "product company", "weight": 2, "pattern": "\\bproduct[\\s-]?(?:based\\s+)?compan|\\bseries\\s+[a-e]\\b|\\bfunded\\b|\\bour\\s+product\\b" },
+
+      { "label": "immediate joiner",     "weight": -3, "pattern": "\\bimmediate\\s+joiner" },
+      { "label": "bench",                "weight": -3, "pattern": "\\bbench\\b" },
+      { "label": "c2h",                  "weight": -3, "pattern": "\\bc2h\\b" },
+      { "label": "contract to hire",     "weight": -3, "pattern": "\\bcontract\\s+to\\s+hire\\b" },
+      { "label": "third party payroll",  "weight": -3, "pattern": "\\bthird\\s+party\\s+payroll\\b|\\bpayroll\\s+of\\b" },
+      { "label": "zero notice period",   "weight": -3, "pattern": "\\bnotice\\s+period\\s*:?\\s*0\\b|\\b0\\s+days?\\s+notice\\b" },
+
+      { "label": "staffing agency",      "weight": -5, "pattern": "\\bstaffing\\b|\\bmanpower\\b|\\brpo\\b|\\brecruitment\\s+(?:agency|firm|consultanc)|(?<!no )(?<!not )(?<!nor )\\bconsultanc(?:y|ies)\\b|\\bplacement\\s+(?:agency|services)\\b" },
+      { "label": "wrong stack",          "weight": -5, "pattern": "\\bjava\\s+(?:developer|engineer|full[\\s-]?stack)\\b|\\bspring\\s+boot\\b|(?<![\\w.])\\.net\\b|\\b(?:asp|ado|vb)\\.net\\b|\\bdot\\s?net\\b|\\bphp\\b|\\blaravel\\b|\\bsalesforce\\b|\\bsap\\b|\\bservicenow\\b|\\bmainframe\\b|\\bflutter\\b|\\bqa\\s+(?:engineer|tester|automation)\\b|\\bdata\\s+(?:scientist|engineer|analyst)\\b|\\bdevops\\s+engineer\\b" },
+      { "label": "wrong seniority up",   "weight": -5, "pattern": "\\b(?:tech(?:nical)?\\s+lead|team\\s+lead|principal\\s+engineer|staff\\s+engineer|architect|engineering\\s+manager|director|vp\\s+of\\s+engineering)\\b" },
+      { "label": "wrong seniority down", "weight": -5, "pattern": "\\bfresher|\\bintern(?:ship)?\\b|\\btrainee\\b|\\bunpaid\\b|\\bstipend\\b" },
+      { "label": "non-engineering role", "weight": -5, "pattern": "\\b(?:sales|bdm|business\\s+development|marketing|hr\\s+recruiter|telecall|bpo|customer\\s+support|voice\\s+process)\\b" },
+      { "label": "engagement farm",      "weight": -5, "pattern": "(?<!don't )(?<!dont )(?<!do not )(?<!never )\\bcomment\\s+(?:below|[\"'\u2018\u2019]?interested)|\\bwrite\\s+[\"'\u2018\u2019]?interested|\\bdm\\s+for\\s+(?:course|training|details)\\b|\\bplacement\\s+(?:assistance|guarantee)\\b|\\bbootcamp\\b|\\bmasterclass\\b" },
+      { "label": "shift work",           "weight": -3, "pattern": "\\bus\\s+shift\\b|\\bnight\\s+shift\\b|\\brotational\\s+shift\\b|\\buk\\s+shift\\b" },
+      { "label": "whatsapp only",        "weight": -2, "pattern": "\\bwhats\\s?app\\b" }
+    ]
+  },
+
+  "filters": {
+    "_hiring_note": "A post must match one of these to be captured at all.",
+    "hiring": [
+      "\\bhiring\\b",
+      "\\bnow\\s+hiring\\b",
+      "\\bwe(?:'|\u2019)?re\\s+hiring\\b",
+      "\\bwe(?:'|\u2019)?re\\s+looking\\s+for\\b",
+      "\\blooking\\s+for\\s+(?:a|an)\\s+(?:\\w+\\s+){0,3}(?:developer|engineer|sde|programmer|intern)\\b",
+      "\\bopenings?\\b",
+      "\\bopen\\s+(?:position|role)s?\\b",
+      "\\bvacanc(?:y|ies)\\b",
+      "\\bapply\\b",
+      "\\bshare\\s+your\\s+(?:cv|resume|profile)\\b",
+      "\\bsend\\s+your\\s+(?:cv|resume)\\b",
+      "\\bdrop\\s+your\\s+(?:cv|resume)\\b",
+      "\\bshare\\s+(?:cv|resume|profiles?)\\s+(?:at|to|on)\\b",
+      "\\bmail\\s+(?:me|us|your)\\b",
+      "\\breach\\s+(?:out\\s+)?(?:at|to\\s+me\\s+at)\\b",
+      "\\binterested\\s+candidates?\\b",
+      "\\bjoin\\s+our\\s+team\\b",
+      "\\bwe\\s+are\\s+expanding\\b",
+      "\\bdm\\s+me\\b",
+      "\\breferrals?\\s+(?:welcome|open|available)\\b",
+      "\\bhappy\\s+to\\s+refer\\b",
+      "\\bwalk-?in\\b",
+      "\\burgent(?:ly)?\\s+(?:hiring|requirement|required)\\b",
+      "\\b(?:job|role)\\s+(?:opening|description)\\b"
+    ],
+
+    "_seeker_note": [
+      "Candidates advertising themselves, and engagement farms. Hard reject.",
+      "`seeker` is for phrasing only a candidate uses. `seeker_ambiguous` is for",
+      "wording recruiters use too ('Are you open to work?'), and only counts",
+      "when the sentence does not match `addresses_reader` and the post does",
+      "not match `recruiter_voice` anywhere."
+    ],
+    "seeker": [
+      "#open_?to_?work",
+      "\\b(?:i\\s?a?m|i'm|im)\\s+(?:actively\\s+)?(?:looking|searching|seeking|available|open)\\b",
+      "\\bmy\\s+(?:resume|cv|candidature)\\b",
+      "\\bmy\\s+(?:notice\\s+period|last\\s+working\\s+day|last\\s+day)\\b",
+      "\\bjob\\s?seeker\\b",
+      "\\bseeking\\s+(?:a\\s+)?(?:new\\s+)?(?:opportunit|role|position|job)",
+      "\\bavailable\\s+(?:to\\s+join|for\\s+immediate\\s+join)",
+      "\\b(?:kindly|please)\\s+(?:refer|consider)\\s+me\\b",
+      "\\blooking\\s+for\\s+(?:a\\s+)?referr",
+      "\\bcan\\s+(?:anyone|someone)\\s+(?:refer|help)\\s+me\\b",
+      "\\b(?:i\\s+was|recently|got)\\s+laid\\s+off\\b",
+      "\\bstop\\s+scrolling\\b"
+    ],
+    "seeker_ambiguous": [
+      "\\bopen\\s+to\\s+(?:new\\s+|other\\s+)?(?:work\\b|opportunit|offers|roles?\\b|position)",
+      "\\blooking\\s+for\\s+(?:a\\s+)?(?:new\\s+)?(?:job|opportunit|change)"
+    ],
+    "addresses_reader": [
+      "\\byou\\b",
+      "\\byour\\b",
+      "\\byou'?re\\b",
+      "\\banyone\\b"
+    ],
+    "recruiter_voice": [
+      "\\bwe(?:'|\u2019)?re\\s+hiring\\b",
+      "\\bwe\\s+are\\s+hiring\\b",
+      "\\bour\\s+client\\b",
+      "\\bwe\\s+have\\s+\\d+\\s+(?:opening|position|role|vacanc)",
+      "\\bjoin\\s+(?:us|our\\s+team)\\b",
+      "\\bshare\\s+your\\s+(?:cv|resume)\\b",
+      "\\bsend\\s+your\\s+(?:cv|resume)\\b",
+      "\\bdm\\s+me\\s+your\\b",
+      "\\bapply\\s+(?:now|here|below|at|via)\\b",
+      "\\bwalk-?in\\b",
+      "\\bhiring\\s+(?:alert|for)\\b"
+    ],
+
+    "_junk_domains_note": "Free mail providers. Addresses on these are kept but flagged, and earn no company-domain bonus.",
+    "junk_email_domains": [
+      "gmail.com",
+      "googlemail.com",
+      "yahoo.com",
+      "yahoo.co.in",
+      "ymail.com",
+      "outlook.com",
+      "outlook.in",
+      "hotmail.com",
+      "live.com",
+      "aol.com",
+      "mail.com",
+      "rediffmail.com",
+      "rediff.com",
+      "icloud.com",
+      "proton.me",
+      "protonmail.com",
+      "zohomail.com"
+    ]
+  }
+}

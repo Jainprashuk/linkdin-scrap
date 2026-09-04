@@ -1,0 +1,73 @@
+<!--
+  A trimmed-down stand-in for a LinkedIn "your job alert for Frontend Engineer"
+  email: table-in-table layout, tracking-laden /comm/jobs/view/ links, a logo
+  anchor with no text, a "View job" chrome anchor, and one card whose company
+  name contains a city (the case that breaks location-first parsing).
+
+  Real alert mail is much bigger but structurally the same. If parsing ever
+  breaks, save a real one over this file and fix parse_alert_html().
+-->
+<body>
+  <table>
+    <tr>
+      <td>
+        <h2>Your job alert for frontend engineer</h2>
+        <p>21 new jobs match your preferences.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <table>
+          <tr>
+            <td>
+              <a href="https://www.linkedin.com/comm/company/acme-lending/?trackingId=aaa"><img src="logo.png" width="48" /></a>
+            </td>
+            <td>
+              <a href="https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=bbb&amp;refId=ccc">Frontend Engineer (React)</a>
+              <p>Acme Lending</p>
+              <p>Gurugram, Haryana, India (Hybrid)</p>
+              <p>Actively recruiting</p>
+              <p><a href="https://www.linkedin.com/comm/jobs/view/4012345678/?trackingId=bbb">View job</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <table>
+          <tr>
+            <td>
+              <a href="https://www.linkedin.com/comm/jobs/view/4099887766/?trackingId=ddd">Full Stack Engineer - Django/React</a>
+              <p>Delhi Fintech Technologies Pvt Ltd</p>
+              <p>Noida, Uttar Pradesh, India (On-site)</p>
+              <p>Be an early applicant</p>
+              <p>2 days ago</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <table>
+          <tr>
+            <td>
+              <a href="https://www.linkedin.com/comm/jobs/view/4055551111/?trackingId=eee">Senior Software Engineer, Payments</a>
+              <p>Bigco Payments</p>
+              <p>Remote</p>
+              <p>Promoted</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://www.linkedin.com/comm/jobs/search/?keywords=frontend">See all jobs</a>
+        ·
+        <a href="https://www.linkedin.com/comm/psettings/email">Unsubscribe</a>
+      </td>
+    </tr>
+  </table>
+</body>
