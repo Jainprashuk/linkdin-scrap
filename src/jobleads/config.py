@@ -57,6 +57,8 @@ class Config:
     seeker_ambiguous: re.Pattern[str]
     addresses_reader: re.Pattern[str]
     recruiter_voice: re.Pattern[str]
+    india: re.Pattern[str]
+    non_india: re.Pattern[str]
     junk_email_domains: frozenset[str]
 
 
@@ -149,6 +151,8 @@ def parse(raw: dict, path: Path) -> Config:
         seeker_ambiguous=_patterns(filters, "seeker_ambiguous", "filters"),
         addresses_reader=_patterns(filters, "addresses_reader", "filters"),
         recruiter_voice=_patterns(filters, "recruiter_voice", "filters"),
+        india=_patterns(filters, "india", "filters"),
+        non_india=_patterns(filters, "non_india", "filters"),
         junk_email_domains=frozenset(d.lower() for d in domains),
     )
 

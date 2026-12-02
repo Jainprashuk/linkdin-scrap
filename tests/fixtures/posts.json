@@ -3,7 +3,9 @@
     "name": "react_fintech_gurugram_company_email",
     "text": "We're hiring a Frontend Engineer (React + TypeScript) for our lending platform in Gurugram.\n\n2-4 years experience. You'll own the borrower onboarding flow end to end.\n\nShare your CV at careers@lendingco.in — no consultancies please.",
     "hiring": true,
-    "emails": ["careers@lendingco.in"],
+    "emails": [
+      "careers@lendingco.in"
+    ],
     "rejected": false,
     "min_score": 13
   },
@@ -11,7 +13,9 @@
     "name": "obfuscated_square_brackets",
     "text": "Urgent hiring: Full Stack Engineer (Django + React), Delhi NCR, 3 years exp.\nDrop your resume at talent [at] fintechco [dot] com",
     "hiring": true,
-    "emails": ["talent@fintechco.com"],
+    "emails": [
+      "talent@fintechco.com"
+    ],
     "rejected": false,
     "min_score": 11
   },
@@ -19,7 +23,9 @@
     "name": "obfuscated_parens",
     "text": "Now hiring Python developers for a payments product. Remote.\nMail: recruitment(at)acmepay(dot)in",
     "hiring": true,
-    "emails": ["recruitment@acmepay.in"],
+    "emails": [
+      "recruitment@acmepay.in"
+    ],
     "rejected": false,
     "min_score": 7
   },
@@ -27,7 +33,9 @@
     "name": "obfuscated_spaced",
     "text": "Openings for a Next.js developer. Send your profile to careers @ acme . io",
     "hiring": true,
-    "emails": ["careers@acme.io"],
+    "emails": [
+      "careers@acme.io"
+    ],
     "rejected": false,
     "min_score": 5
   },
@@ -35,7 +43,9 @@
     "name": "obfuscated_multi_label_domain",
     "text": "We have an opening for a React Native engineer in Noida.\nWrite to hr at acme dot co dot in with your CV.",
     "hiring": true,
-    "emails": ["hr@acme.co.in"],
+    "emails": [
+      "hr@acme.co.in"
+    ],
     "rejected": false,
     "min_score": 7
   },
@@ -43,21 +53,27 @@
     "name": "senior_only_hard_reject",
     "text": "Hiring a Principal Frontend Architect — React, TypeScript, micro-frontends. 8+ years of experience required. Gurugram. careers@bigco.com",
     "hiring": true,
-    "emails": ["careers@bigco.com"],
+    "emails": [
+      "careers@bigco.com"
+    ],
     "rejected": true
   },
   {
     "name": "years_range_five_to_eight_hard_reject",
     "text": "Opening: Senior Django Engineer, 5-8 yrs, Bangalore. Apply at jobs@bigco.in",
     "hiring": true,
-    "emails": ["jobs@bigco.in"],
+    "emails": [
+      "jobs@bigco.in"
+    ],
     "rejected": true
   },
   {
     "name": "c2h_bench_negative",
     "text": "Urgent requirement: React developer, 3 years, immediate joiner only. C2H position, third party payroll. Bench candidates welcome. Share CV to staffing@consultancy.com",
     "hiring": true,
-    "emails": ["staffing@consultancy.com"],
+    "emails": [
+      "staffing@consultancy.com"
+    ],
     "rejected": false,
     "max_score": 6
   },
@@ -65,8 +81,12 @@
     "name": "personal_domain_recruiter",
     "text": "Hiring React developers for a client in Gurgaon, 2 years exp. Send resume to rahul.recruiter@gmail.com",
     "hiring": true,
-    "emails": ["rahul.recruiter@gmail.com"],
-    "personal_emails": ["rahul.recruiter@gmail.com"],
+    "emails": [
+      "rahul.recruiter@gmail.com"
+    ],
+    "personal_emails": [
+      "rahul.recruiter@gmail.com"
+    ],
     "company_emails": [],
     "rejected": false
   },
@@ -74,7 +94,9 @@
     "name": "python_django_postgres_stack",
     "text": "We're looking for a Backend Engineer: Python, Django, PostgreSQL, Celery. NBFC lending stack. Gurugram, hybrid. 3 years. hiring@stridefin.in",
     "hiring": true,
-    "emails": ["hiring@stridefin.in"],
+    "emails": [
+      "hiring@stridefin.in"
+    ],
     "rejected": false,
     "min_score": 15
   },
@@ -104,7 +126,9 @@
     "text": "Frontend Engineer opening at our payments team, remote India. Apply here: lnkd.in/dXY7abc",
     "hiring": true,
     "emails": [],
-    "links": ["https://lnkd.in/dXY7abc"],
+    "links": [
+      "https://lnkd.in/dXY7abc"
+    ],
     "rejected": false
   },
   {
@@ -112,7 +136,9 @@
     "text": "We have an opening for a Full Stack Engineer (React/Django, 2 yrs, Gurugram). Apply here (takes 2 minutes): https://boards.greenhouse.io/acme/jobs/4012345).",
     "hiring": true,
     "emails": [],
-    "links": ["https://boards.greenhouse.io/acme/jobs/4012345"],
+    "links": [
+      "https://boards.greenhouse.io/acme/jobs/4012345"
+    ],
     "rejected": false
   },
   {
@@ -120,7 +146,9 @@
     "text": "Hiring React devs in Gurgaon, 2 years. See my profile https://www.linkedin.com/in/somerecruiter/ and this post https://www.linkedin.com/feed/update/urn:li:activity:7012345678901234567/ — or apply at https://acme.com/careers",
     "hiring": true,
     "emails": [],
-    "links": ["https://acme.com/careers"],
+    "links": [
+      "https://acme.com/careers"
+    ],
     "rejected": false
   },
   {
@@ -134,7 +162,9 @@
     "name": "walkin_drive",
     "text": "Walk-in drive this Saturday for Python/Django developers, 0-2 years, Noida. Carry two copies of your resume. Details: careers@walkinco.in",
     "hiring": true,
-    "emails": ["careers@walkinco.in"],
+    "emails": [
+      "careers@walkinco.in"
+    ],
     "rejected": false,
     "min_score": 13
   },
@@ -142,9 +172,16 @@
     "name": "two_emails_one_junk",
     "text": "Openings for SDE 2 (React, Next.js, TypeScript), 3 years, remote. Send your CV to careers@acmehq.com and cc acme.hr.team@gmail.com",
     "hiring": true,
-    "emails": ["careers@acmehq.com", "acme.hr.team@gmail.com"],
-    "company_emails": ["careers@acmehq.com"],
-    "personal_emails": ["acme.hr.team@gmail.com"],
+    "emails": [
+      "careers@acmehq.com",
+      "acme.hr.team@gmail.com"
+    ],
+    "company_emails": [
+      "careers@acmehq.com"
+    ],
+    "personal_emails": [
+      "acme.hr.team@gmail.com"
+    ],
     "rejected": false,
     "min_score": 16
   },
@@ -152,7 +189,9 @@
     "name": "referral_ask",
     "text": "Any referrals for a Frontend Engineer role — React, TypeScript, 2 years, Delhi? My team has 2 open positions. Comment or write to me: fe.hiring@productco.com",
     "hiring": true,
-    "emails": ["fe.hiring@productco.com"],
+    "emails": [
+      "fe.hiring@productco.com"
+    ],
     "rejected": false,
     "min_score": 13
   },
@@ -160,7 +199,9 @@
     "name": "sde2_bangalore_no_location_bonus",
     "text": "SDE 2 opening — Java, Spring Boot, Kafka. Chennai, on-site. 3 years experience. jobs@enterpriseco.com",
     "hiring": true,
-    "emails": ["jobs@enterpriseco.com"],
+    "emails": [
+      "jobs@enterpriseco.com"
+    ],
     "rejected": false,
     "max_score": 6
   },
@@ -168,8 +209,42 @@
     "name": "typescript_remote_wfh",
     "text": "Hiring: TypeScript + Next.js engineer, work from home, 2-3 years, credit card startup. Share your resume at people@cardstartup.in",
     "hiring": true,
-    "emails": ["people@cardstartup.in"],
+    "emails": [
+      "people@cardstartup.in"
+    ],
     "rejected": false,
     "min_score": 15
+  },
+  {
+    "name": "us_staffing_c2c_hard_reject",
+    "text": "Hiring: Senior React Developer\nLocation: Austin, TX (Hybrid)\nC2C / W2 only, must be US citizen or GC holder.\n\nShare resumes at rahul@vendorcorp.com",
+    "hiring": true,
+    "rejected": true
+  },
+  {
+    "name": "dubai_role_hard_reject",
+    "text": "We are hiring a Frontend Engineer (React, TypeScript) for our office in Dubai, UAE.\n\n2-4 years experience. Send your CV to careers@gulftech.ae",
+    "hiring": true,
+    "rejected": true
+  },
+  {
+    "name": "london_role_hard_reject",
+    "text": "We're hiring a React developer in London. 3 years experience, GBP 55k.\n\nApply at careers@ukstartup.co.uk",
+    "hiring": true,
+    "rejected": true
+  },
+  {
+    "name": "india_office_serving_us_client_kept",
+    "text": "We're hiring a React + TypeScript engineer for our Bengaluru office, supporting our New York product team.\n\n2-4 years. Share your CV at careers@productco.in",
+    "hiring": true,
+    "rejected": false,
+    "min_score": 5
+  },
+  {
+    "name": "no_location_named_is_not_foreign",
+    "text": "We're hiring a Django developer for our product team. 2-3 years experience.\n\nShare your CV at careers@buildco.in",
+    "hiring": true,
+    "rejected": false,
+    "min_score": 5
   }
 ]

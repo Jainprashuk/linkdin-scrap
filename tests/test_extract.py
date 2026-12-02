@@ -327,7 +327,11 @@ def test_ranking_puts_my_stack_on_top():
     top = [f["name"] for f in ranked[:5]]
     assert "python_django_postgres_stack" in top
     assert "two_emails_one_junk" in top
-    bottom = [f["name"] for f in ranked[-4:]]
+    # The tail is sized off the fixtures, not a magic number: every hard reject
+    # sits at -999, so adding one (a foreign-location case, say) would otherwise
+    # push an older reject out of a fixed slice and fail for no real reason.
+    rejects = sum(1 for f in FIXTURES if extract.extract(f["text"])["rejected"])
+    bottom = [f["name"] for f in ranked[-(rejects + 1):]]
     assert "senior_only_hard_reject" in bottom
     assert "c2h_bench_negative" in bottom
 

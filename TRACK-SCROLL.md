@@ -25,8 +25,14 @@ account you are job hunting with.
 
 So the rules are not negotiable:
 
-- **One run per day, launched by hand.** No cron, no `watch`, no `while` loop,
-  no systemd timer.
+- **One run per day, from the Outreach portal's schedule.** No cron, `watch`,
+  `while` loop or systemd timer of its own. In production it runs unattended in
+  the VM container `cw-li` (outreach `deploy/cloud-worker/RUNBOOK.md` → LinkedIn
+  worker); by hand on the Mac only for debugging, with the VM worker stopped.
+- **Only from a residential or mobile IP — never a datacenter.** On the VM,
+  Chrome goes out through a Tailscale exit node on the owner's phone, and every
+  run first checks the IP LinkedIn will see; if it can't prove it's the phone,
+  the run is refused before LinkedIn is contacted.
 - **Zero clicks.** Read-only on what has already rendered.
 - **If LinkedIn shows a checkpoint or captcha, stop the project for a week.**
   The harvester detects it and exits with code 2. Do not tune around it.

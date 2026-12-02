@@ -6,7 +6,11 @@ __pycache__/
 dist/
 build/
 
-# store scratch — data/leads.json itself IS committed on purpose
+# Lead data stays out of git: the repo is public and leads carry recruiter
+# emails. The lead store lives on whichever machine runs the harvest
+# (the VM: /srv/cw/li/jl-data/, see outreach RUNBOOK → LinkedIn worker).
+data/*.json
+dump/
 data/leads.json.tmp
 data/leads.json.bak
 

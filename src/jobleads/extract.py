@@ -132,6 +132,29 @@ def is_seeker(text: str) -> bool:
     )
 
 
+def outside_india(text: str) -> str | None:
+    """
+    The foreign location named in `text`, when the post is clearly not an India
+    role. None when it is, or when the post never says.
+
+    Two config lists interact (`filters.*` in config.json): `non_india` is
+    places and work-authorisation wording that only appear in overseas posts,
+    `india` is anything that anchors a post here -- a city, "INR", "+91".
+
+    `india` wins, deliberately, and silence is not a foreign country. Most
+    genuine Indian posts name no location at all, so requiring an India mention
+    would throw away the majority of real leads; and a post that names both
+    ("Bengaluru team supporting our New York office") is an India role with a
+    US client. Only the unambiguously overseas ones go.
+    """
+    config = load_config()
+    text = text or ""
+    if config.india.search(text):
+        return None
+    match = config.non_india.search(text)
+    return " ".join(match.group(0).split()) if match else None
+
+
 # --------------------------------------------------------------------------- #
 # links
 # --------------------------------------------------------------------------- #
@@ -422,6 +445,10 @@ def score(
 
     if is_seeker(text):
         return ScoreResult(HARD_REJECT, ["hard reject: candidate/farm post, not a vacancy"], True)
+
+    foreign = outside_india(text)
+    if foreign:
+        return ScoreResult(HARD_REJECT, [f"hard reject: outside India ({foreign})"], True)
 
     years = min_years_required(text)
     if years is not None and years >= config.years_reject_at_or_above:

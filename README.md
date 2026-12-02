@@ -41,7 +41,13 @@ exact account you are job hunting with.
 
 So:
 
-- **One run per day, launched by hand.** No cron. No systemd timer. No `while`.
+- **One run per day, from the Outreach portal's schedule.** No cron, systemd
+  timer or `while` loop of its own: the portal queues one run, the worker claims
+  it. (It used to be "launched by hand"; it now runs unattended on the VM, see next rule.)
+- **Only from a residential or mobile IP — never a datacenter.** On the VM the
+  harvest runs in container `cw-li`, whose Chrome goes out through a Tailscale exit
+  node on the owner's phone, and the worker refuses the run if it can't prove that
+  first (outreach `deploy/cloud-worker/RUNBOOK.md` → LinkedIn worker).
 - **Zero clicks.** Read-only on what has already rendered. Never expand a post,
   never open a profile.
 - **Caps are hard-coded, not configurable** — see the table below and
