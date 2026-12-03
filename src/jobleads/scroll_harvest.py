@@ -112,6 +112,27 @@ def _sleep() -> None:
     time.sleep(random.uniform(*DELAY_RANGE))
 
 
+# Network errors that mean the request never got past the proxy (on the VM: the
+# phone's Tailscale exit node). LinkedIn saw nothing, so trying again adds no
+# traffic to it. A timeout is NOT here: that request may have reached LinkedIn.
+PROXY_ERRORS = ("ERR_SOCKS_CONNECTION_FAILED", "ERR_PROXY_CONNECTION_FAILED", "ERR_TUNNEL_CONNECTION_FAILED")
+PROXY_RETRY_WAITS = (10, 20)  # seconds before each retry; a dozing phone wakes up in this time
+
+
+def _goto(page, url: str, on_event=None) -> None:
+    """page.goto, retried only when the proxy refused the connection."""
+    for wait in (*PROXY_RETRY_WAITS, None):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=45_000)
+            return
+        except Exception as exc:  # noqa: BLE001 -- Playwright's Error; matched on its text
+            if wait is None or not any(code in str(exc) for code in PROXY_ERRORS):
+                raise
+            if on_event:
+                on_event(f"proxy refused the connection; retrying in {wait}s (LinkedIn not contacted)")
+            time.sleep(wait)
+
+
 def _guard(page) -> None:
     url = (page.url or "").lower()
     if any(marker in url for marker in CHECKPOINT_MARKERS):
@@ -248,7 +269,7 @@ def harvest(
             for query in queries:
                 url = SEARCH_URL.format(q=urllib.parse.quote_plus(query))
                 on_event(f"search: {query}")
-                page.goto(url, wait_until="domcontentloaded", timeout=45_000)
+                _goto(page, url, on_event)
                 _sleep()
                 _guard(page)
 

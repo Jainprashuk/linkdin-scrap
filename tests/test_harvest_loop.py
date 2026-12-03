@@ -250,3 +250,41 @@ def test_the_query_cap_is_enforced_on_real_input(tmp_path, fake_playwright):
     assert any("running the first" in str(n) for n in notices)
     written = list((tmp_path / "runs").glob("*.json"))
     assert len(json.loads(written[0].read_text("utf-8"))["run"]["queries"]) == sh.MAX_SEARCHES
+
+
+# ── proxy retry ──────────────────────────────────────────────────────────────
+
+class FlakyPage:
+    def __init__(self, errors):
+        self.errors = list(errors)
+        self.calls = 0
+
+    def goto(self, url, **kw):
+        self.calls += 1
+        if self.errors:
+            raise RuntimeError(self.errors.pop(0))
+
+
+def test_goto_retries_proxy_refusals(monkeypatch):
+    monkeypatch.setattr(sh.time, "sleep", lambda s: None)
+    events = []
+    page = FlakyPage(["Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at x", "Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at x"])
+    sh._goto(page, "https://www.linkedin.com/x", events.append)
+    assert page.calls == 3
+    assert len(events) == 2 and "LinkedIn not contacted" in events[0]
+
+
+def test_goto_gives_up_after_two_retries(monkeypatch):
+    monkeypatch.setattr(sh.time, "sleep", lambda s: None)
+    page = FlakyPage(["net::ERR_SOCKS_CONNECTION_FAILED"] * 3)
+    with pytest.raises(RuntimeError, match="ERR_SOCKS"):
+        sh._goto(page, "https://www.linkedin.com/x")
+    assert page.calls == 3
+
+
+def test_goto_never_retries_a_timeout(monkeypatch):
+    monkeypatch.setattr(sh.time, "sleep", lambda s: None)
+    page = FlakyPage(["Page.goto: Timeout 45000ms exceeded."])
+    with pytest.raises(RuntimeError, match="Timeout"):
+        sh._goto(page, "https://www.linkedin.com/x")
+    assert page.calls == 1
