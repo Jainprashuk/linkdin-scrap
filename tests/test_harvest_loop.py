@@ -288,3 +288,105 @@ def test_goto_never_retries_a_timeout(monkeypatch):
     with pytest.raises(RuntimeError, match="Timeout"):
         sh._goto(page, "https://www.linkedin.com/x")
     assert page.calls == 1
+
+
+# ── tab per search / renderer crash ──────────────────────────────────────────
+
+class PagePerSearch(FakeContext):
+    """Hands out a new page for every new_page(), like a real context."""
+
+    def __init__(self, make):
+        super().__init__(None)
+        self.make = make
+        self.pages: list = []
+
+    def new_page(self):
+        page = self.make(len(self.pages))
+        self.pages.append(page)
+        return page
+
+
+def test_each_search_gets_its_own_tab_and_closes_it(tmp_path, fake_playwright):
+    ctx = PagePerSearch(lambda i: FakePage([[post(i)]]))
+    fake_playwright["context"] = ctx
+
+    stats = sh.harvest(Store(tmp_path / "leads.json"), ["a", "b", "c"], runs_dir=tmp_path / "runs")
+
+    assert len(ctx.pages) == 3, "one tab per search, so no renderer piles up pages"
+    assert all(page.closed for page in ctx.pages)
+    assert stats["searches"] == 3 and stats["failed"] == []
+
+
+def test_a_crashed_tab_skips_that_search_and_keeps_the_rest(tmp_path, fake_playwright):
+    def make(i):
+        page = FakePage([[post(i)]])
+        if i == 1:
+            def crash(js, *args):
+                raise RuntimeError("Page.evaluate: Target crashed ")
+            page.evaluate = crash
+        return page
+
+    ctx = PagePerSearch(make)
+    fake_playwright["context"] = ctx
+    store = Store(tmp_path / "leads.json")
+    events: list[str] = []
+
+    stats = sh.harvest(store, ["a", "b", "c"], runs_dir=tmp_path / "runs", on_event=events.append)
+
+    assert stats["failed"] == ["b"], "the crashed search is not retried"
+    assert stats["searches"] == 2 and stats["new"] == 2
+    assert len(store.leads()) == 2, "searches read before and after the crash are kept"
+    assert all(page.closed for page in ctx.pages)
+    assert any("tab crashed" in e for e in events)
+    data = json.loads(pathlib.Path(stats["run_file"]).read_text("utf-8"))
+    assert data["run"]["stats"]["failed"] == ["b"]
+
+
+def test_other_errors_still_abort_the_run(tmp_path, fake_playwright):
+    page = FakePage([[post(1)]])
+
+    def boom(js, *args):
+        raise RuntimeError("Page.evaluate: Execution context was destroyed")
+
+    page.evaluate = boom
+    fake_playwright["context"] = FakeContext(page)
+    with pytest.raises(RuntimeError, match="context was destroyed"):
+        sh.harvest(Store(tmp_path / "leads.json"), ["q"], runs_dir=tmp_path / "runs")
+    assert page.closed
+
+
+# ── a run that dies part-way still delivers what it read ─────────────────────
+
+def test_a_run_that_dies_midway_saves_and_briefs_the_searches_before_it(tmp_path, fake_playwright):
+    def make(i):
+        page = FakePage([[post(i)]])
+        if i == 2:
+            def timeout(url, **kw):
+                raise RuntimeError("Page.goto: Timeout 45000ms exceeded.")
+            page.goto = timeout
+        return page
+
+    ctx = PagePerSearch(make)
+    fake_playwright["context"] = ctx
+    store = Store(tmp_path / "leads.json")
+    brief_path = tmp_path / "brief.json"
+
+    with pytest.raises(RuntimeError, match="Timeout"):
+        sh.harvest(store, ["a", "b", "c", "d"], runs_dir=tmp_path / "runs", brief_path=brief_path)
+
+    assert len(ctx.pages) == 3, "nothing after the failure is searched"
+    assert Store(tmp_path / "leads.json").leads(), "the store is saved to disk"
+    data = json.loads(brief_path.read_text("utf-8"))
+    assert len(data["last_run_leads"]) == 2, "searches a and b reach the portal"
+    assert data["last_run"]["partial"] is True
+    assert data["last_run"]["searches_done"] == 2
+    assert "Timeout" in data["last_run"]["error"]
+    assert list((tmp_path / "runs").glob("*_scroll.json"))
+
+
+def test_a_full_run_brief_is_not_marked_partial(tmp_path, fake_playwright):
+    fake_playwright["context"] = PagePerSearch(lambda i: FakePage([[post(i)]]))
+    brief_path = tmp_path / "brief.json"
+    sh.harvest(Store(tmp_path / "leads.json"), ["a", "b"], runs_dir=tmp_path / "runs", brief_path=brief_path)
+    data = json.loads(brief_path.read_text("utf-8"))
+    assert "partial" not in data["last_run"] and data["last_run"]["searches_done"] == 2

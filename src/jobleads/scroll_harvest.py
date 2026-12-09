@@ -133,6 +133,12 @@ def _goto(page, url: str, on_event=None) -> None:
             time.sleep(wait)
 
 
+def _crashed(exc: Exception) -> bool:
+    """The renderer died (usually out of memory) -- the tab, not the browser."""
+    text = str(exc)
+    return "Target crashed" in text or "Page crashed" in text
+
+
 def _guard(page) -> None:
     url = (page.url or "").lower()
     if any(marker in url for marker in CHECKPOINT_MARKERS):
@@ -240,96 +246,12 @@ def harvest(
             f"[yellow]{len(asked)} searches asked for, running the first "
             f"{MAX_SEARCHES}[/] — the cap is deliberate, see README."
         )
-    stats = {"searches": 0, "rendered": 0, "hiring": 0, "new": 0, "per_query": {}}
+    stats = {"searches": 0, "rendered": 0, "hiring": 0, "new": 0, "per_query": {}, "failed": []}
     # every hiring lead this run touched, for the run file
     captured: list[dict] = []
 
-    with sync_playwright() as p:
-        try:
-            browser = p.chromium.connect_over_cdp(CDP_URL)
-        except Exception as exc:  # noqa: BLE001 -- any attach failure means the same thing
-            first_line = (str(exc).strip().splitlines() or [""])[0]
-            raise SystemExit(
-                f"Could not attach to Chrome on {CDP_URL}\n"
-                f"  {first_line}\n\n"
-                "Run ./chrome-debug.sh -- it now waits for the port and tells you if it\n"
-                "never opened. Note that Chrome refuses to open a debug port on your\n"
-                "DEFAULT profile directory, which is why the script uses its own\n"
-                "profile at ~/.job-leads/chrome-profile. Log into LinkedIn there once."
-            )
-
-        if not browser.contexts:
-            raise SystemExit("Chrome is running but has no browser context open.")
-        context = browser.contexts[0]
-        if not _logged_in(context):
-            raise SystemExit(NOT_LOGGED_IN)
-        page = context.new_page()
-
-        try:
-            for query in queries:
-                url = SEARCH_URL.format(q=urllib.parse.quote_plus(query))
-                on_event(f"search: {query}")
-                _goto(page, url, on_event)
-                _sleep()
-                _guard(page)
-
-                # The results column is virtualised: LinkedIn drops posts from
-                # the DOM once they scroll out of view. Reading only after the
-                # last scroll therefore returns one screenful, not eight, so we
-                # read after every scroll and merge. This is all local CDP --
-                # no extra requests to LinkedIn, no clicks.
-                seen: dict[str, dict] = {}
-
-                def absorb() -> None:
-                    for raw in page.evaluate(HARVEST_JS):
-                        lead = raw_to_lead(raw, muted=store.muted, query=query)
-                        previous = seen.get(lead["ext_id"])
-                        if previous is None or len(lead["snippet"]) > len(previous["snippet"]):
-                            seen[lead["ext_id"]] = lead
-
-                absorb()  # whatever is on screen before any scrolling
-                stalled = 0
-                for _ in range(MAX_SCROLLS_PER_SEARCH):
-                    state = page.evaluate(SCROLL_JS, SCROLL_PIXELS)
-                    _sleep()
-                    absorb()
-                    if state["after"] <= state["before"]:
-                        stalled += 1
-                        if stalled >= 2:
-                            break  # end of the results; nothing more will load
-                    else:
-                        stalled = 0
-
-                _guard(page)
-
-                hiring = 0
-                fresh = 0
-                for lead in seen.values():
-                    if not lead["hiring"]:
-                        continue
-                    hiring += 1
-                    if dry_run:
-                        captured.append(dict(lead, is_new=None))
-                        continue
-                    is_new = store.upsert(lead)
-                    if is_new:
-                        fresh += 1
-                    captured.append(dict(lead, is_new=is_new))
-
-                stats["searches"] += 1
-                stats["rendered"] += len(seen)
-                stats["hiring"] += hiring
-                stats["new"] += fresh
-                stats["per_query"][query] = {
-                    "rendered": len(seen),
-                    "hiring": hiring,
-                    "new": fresh,
-                }
-                on_event(f"  {len(seen)} posts seen, {hiring} hiring, {fresh} new")
-        finally:
-            page.close()
-
-    if not dry_run:
+    def save(error: str | None = None) -> None:
+        """Store, run file and brief for whatever this run has read so far."""
         store.record_scroll_run(stats["searches"], stats["rendered"], stats["new"])
         store.save()
         run_file = runs.write(
@@ -361,10 +283,129 @@ def harvest(
                     "new": stats["new"],
                     "seen": stats["rendered"],
                     "searches": queries,
+                    "searches_done": stats["searches"],
                     "run_file": str(run_file),
+                    # set when the run died part-way: these leads are what it
+                    # read before that, and the portal still takes them
+                    **({"partial": True, "error": error} if error else {}),
                 },
                 path=brief_path,
             )
         )
+
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.connect_over_cdp(CDP_URL)
+        except Exception as exc:  # noqa: BLE001 -- any attach failure means the same thing
+            first_line = (str(exc).strip().splitlines() or [""])[0]
+            raise SystemExit(
+                f"Could not attach to Chrome on {CDP_URL}\n"
+                f"  {first_line}\n\n"
+                "Run ./chrome-debug.sh -- it now waits for the port and tells you if it\n"
+                "never opened. Note that Chrome refuses to open a debug port on your\n"
+                "DEFAULT profile directory, which is why the script uses its own\n"
+                "profile at ~/.job-leads/chrome-profile. Log into LinkedIn there once."
+            )
+
+        if not browser.contexts:
+            raise SystemExit("Chrome is running but has no browser context open.")
+        context = browser.contexts[0]
+        if not _logged_in(context):
+            raise SystemExit(NOT_LOGGED_IN)
+        # A fresh tab per search, closed right after. Reusing one tab for every
+        # search let its renderer keep the earlier result pages alive (back/
+        # forward cache), and on the VM's 3 GB container it grew past 2.7 GB by
+        # search six and was OOM-killed ("Target crashed"), losing the whole run.
+        try:
+            for query in queries:
+                url = SEARCH_URL.format(q=urllib.parse.quote_plus(query))
+                on_event(f"search: {query}")
+                page = context.new_page()
+                try:
+                    _goto(page, url, on_event)
+                    _sleep()
+                    _guard(page)
+
+                    # The results column is virtualised: LinkedIn drops posts from
+                    # the DOM once they scroll out of view. Reading only after the
+                    # last scroll therefore returns one screenful, not eight, so we
+                    # read after every scroll and merge. This is all local CDP --
+                    # no extra requests to LinkedIn, no clicks.
+                    seen: dict[str, dict] = {}
+
+                    def absorb() -> None:
+                        for raw in page.evaluate(HARVEST_JS):
+                            lead = raw_to_lead(raw, muted=store.muted, query=query)
+                            previous = seen.get(lead["ext_id"])
+                            if previous is None or len(lead["snippet"]) > len(previous["snippet"]):
+                                seen[lead["ext_id"]] = lead
+
+                    absorb()  # whatever is on screen before any scrolling
+                    stalled = 0
+                    for _ in range(MAX_SCROLLS_PER_SEARCH):
+                        state = page.evaluate(SCROLL_JS, SCROLL_PIXELS)
+                        _sleep()
+                        absorb()
+                        if state["after"] <= state["before"]:
+                            stalled += 1
+                            if stalled >= 2:
+                                break  # end of the results; nothing more will load
+                        else:
+                            stalled = 0
+
+                    _guard(page)
+
+                    hiring = 0
+                    fresh = 0
+                    for lead in seen.values():
+                        if not lead["hiring"]:
+                            continue
+                        hiring += 1
+                        if dry_run:
+                            captured.append(dict(lead, is_new=None))
+                            continue
+                        is_new = store.upsert(lead)
+                        if is_new:
+                            fresh += 1
+                        captured.append(dict(lead, is_new=is_new))
+
+                    stats["searches"] += 1
+                    stats["rendered"] += len(seen)
+                    stats["hiring"] += hiring
+                    stats["new"] += fresh
+                    stats["per_query"][query] = {
+                        "rendered": len(seen),
+                        "hiring": hiring,
+                        "new": fresh,
+                    }
+                    on_event(f"  {len(seen)} posts seen, {hiring} hiring, {fresh} new")
+                except Exception as exc:  # noqa: BLE001 -- matched on Playwright's text
+                    if not _crashed(exc):
+                        raise
+                    # The tab died, not LinkedIn's answer: skip this search, keep the
+                    # ones already read. No retry -- that would be another request.
+                    stats["failed"].append(query)
+                    on_event("[yellow]  tab crashed (out of memory?) — skipped, keeping the rest[/]")
+                finally:
+                    try:
+                        page.close()
+                    except Exception:  # noqa: BLE001 -- a crashed tab may refuse to close
+                        pass
+
+        except BaseException as exc:
+            # Whatever stopped the run (timeout, proxy, browser gone, a
+            # checkpoint), the searches already read are real leads: save them
+            # and write the brief so the worker can still hand them to the
+            # portal. Then fail exactly as before.
+            if not dry_run and stats["searches"]:
+                try:
+                    save(error=(str(exc).strip().splitlines() or [type(exc).__name__])[0][:300])
+                    on_event(f"[yellow]run stopped early — kept {stats['new']} new from {stats['searches']} searches[/]")
+                except Exception as save_exc:  # noqa: BLE001 -- never mask the real error
+                    on_event(f"[red]could not save the partial run: {save_exc}[/]")
+            raise
+
+    if not dry_run:
+        save()
 
     return stats
